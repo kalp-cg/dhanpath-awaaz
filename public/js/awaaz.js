@@ -43,11 +43,11 @@ const MULTIPLIERS = {
   hajaar: 1000, thousand: 1000, lakh: 100000,
 };
 
-const FUSED_HUNDREDS = { 'બસો': 200, 'દોઢસો': 150, 'અઢીસો': 250, 'पांचसौ': 500, 'पाँचसौ': 500 };
+const FUSED_HUNDREDS = { 'બસો': 200, 'બસ્સો': 200, 'बसो': 200, 'बस्सो': 200, 'દોઢસો': 150, 'અઢીસો': 250, 'पांचसौ': 500, 'पाँचसौ': 500 };
 const HALF = new Set(['साढ़े', 'साढे', 'સાડા', 'sadhe', 'saade', 'sade']);
 const RUPEE_WORDS = new Set([
   'रुपये', 'रुपए', 'रुपया', 'रूपये', 'રૂપિયા', 'રૂપિયો', 'rupees', 'rupee', 'rupaye',
-  'rupay', 'rupiya', 'rupiye', 'rs', 'rs.', '₹',
+  'rupay', 'rupiya', 'rupiye', 'rs', 'rs.', '₹', 'रूपिया', 'रुपिया',
 ]);
 const AMBIGUOUS_SCRIPT = new Set(['दो', 'नौ', 'બાર', 'નવ', 'છ', 'ચાર']);
 const STANDALONE = new Set(['सौ', 'हज़ार', 'हजार', 'સો', 'હજાર']);
@@ -188,7 +188,34 @@ const FILLER = new Set([
   'मिले', 'मिला', 'मिली', 'चुकाए',
   'આપ્યા', 'આપ્યું', 'આપી', 'આપ્યો', 'ખર્ચ્યા', 'ખર્ચ', 'રૂપિયા', 'રૂપિયો', 'માટે', 'માં',
   'મોકલ્યા', 'ચૂકવ્યા', 'ના', 'નું', 'ની', 'નો', 'પાસેથી', 'મળ્યા', 'મળ્યો', 'મળી', '₹',
+  'अमने', 'मने', 'मुझे', 'मुझको', 'हमें', 'mane', 'amne', 'mujhe', 'muje', 'me',
+  'मारा', 'मारी', 'मारो', 'mara', 'mari', 'maro', 'कोई', 'કોઈ', 'koi', 'e',
+  'आप्या', 'आप्यो', 'आपी', 'आप्यां', 'आपया', 'दीधा', 'मोकल्या', 'aapyo', 'didha', 'mokalya',
+  'આપ્યાં', 'દીધા', 'દિધા', 'रूपिया', 'रुपिया', 'रूपिये', 'sent', 'paid',
 ]);
+
+// ── Who gave money to whom ──
+// "ને/ने" means opposite things: Gujarati "દોસ્ત ને આપ્યા" = gave TO the friend
+// (out), Hindi "दोस्त ने दिए" = the friend gave (in). The verb tells them apart,
+// also when Gujarati is transcribed in Devanagari ("दोस्त ने आप्या").
+const TO_ME = new Set(['મને', 'અમને', 'मने', 'मुझे', 'मुझको', 'हमें', 'mane', 'amne', 'mujhe', 'muje', 'mujhko', 'hume', 'humein']);
+const I_GAVE = new Set(['મેં', 'मैंने', 'मैने', 'हमने', 'maine', 'mene', 'humne']);
+const GU_GIVE = new Set(['આપ્યા', 'આપ્યો', 'આપી', 'આપ્યું', 'આપ્યાં', 'દીધા', 'મોકલ્યા', 'आप्या', 'आप्यो', 'आपी',
+  'आप्यां', 'आपया', 'दीधा', 'मोकल्या', 'aapya', 'apya', 'aapyo', 'aapi', 'didha', 'mokalya']);
+const HI_GIVE = new Set(['दिए', 'दिये', 'दिया', 'दी', 'भेजे', 'भेजा', 'diye', 'diya', 'dia', 'bheje', 'bheja']);
+
+/** +1 money in, -1 money out, 0 when the words do not say. */
+function direction(tokens) {
+  const any = (set) => tokens.some((t) => set.has(t));
+  if (any(TO_ME)) return 1;
+  if (any(I_GAVE)) return -1;
+  const hindiAgent = (tokens.includes('ने') || tokens.includes('ne')) && any(HI_GIVE) && !any(GU_GIVE)
+    && !tokens.includes('को') && !tokens.includes('ko');
+  if (hindiAgent) return 1;
+  if (any(GU_GIVE)) return -1;
+  if (/\b(?:gave|paid|sent) me\b/.test(tokens.join(' '))) return 1;
+  return 0;
+}
 
 const SPLIT = /[\s,.;!?।"“”]+/;
 const CONJUNCTION = /(?<=^|\s)(?:and|aur|then|phir|fir|plus|also|ane|और|तथा|फिर|અને|પછી)(?=\s|$)/gi;
@@ -239,10 +266,13 @@ export function parseEntries(speech) {
     const amount = parseFloat(m[0]);
     if (!(amount > 0)) continue;
     const tokens = clause.toLowerCase().split(SPLIT).filter(Boolean);
-    const income = tokens.some((t) => INCOME_WORDS.has(t));
+    const dir = direction(tokens);
+    const income = dir > 0 || (dir === 0 && tokens.some((t) => INCOME_WORDS.has(t)));
     const who = clause.split(SPLIT)
       .filter((t) => t && !/^\d/.test(t) && !FILLER.has(t.toLowerCase()))
       .map(stripCaseSuffix)
+      // "દોસ્તે મને આપ્યા": the giver "દોસ્ત" + the agent ending -e.
+      .map((w) => (income && w.length > 2 && w.endsWith('ે') && !w.endsWith('ને') ? w.slice(0, -1) : w))
       .join(' ')
       .replace(/[^\p{L}\p{M}\s]/gu, '')
       .replace(/\s+/g, ' ')
@@ -403,7 +433,16 @@ export function phrases(lang) {
         return who ? t(`${a(e.amount)} रुपये, ${who}। ${q}`, `${a(e.amount)} રૂપિયા, ${who}. ${q}`, `${a(e.amount)} rupees, ${who}. ${q}`)
           : t(`${a(e.amount)} रुपये खर्च। ${q}`, `${a(e.amount)} રૂપિયા ખર્ચ. ${q}`, `Spent ${a(e.amount)} rupees. ${q}`);
       }
-      const list = entries.map((e) => `${a(e.amount)} ${e.who}`.trim()).join(', ');
+      const part = (e) => {
+        if (e.type !== 'income') return `${a(e.amount)} ${e.who}`.trim();
+        return e.who ? t(`${a(e.amount)} मिले ${e.who} से`, `${a(e.amount)} મળ્યા ${e.who} પાસેથી`, `received ${a(e.amount)} from ${e.who}`)
+          : t(`${a(e.amount)} मिले`, `${a(e.amount)} મળ્યા`, `received ${a(e.amount)}`);
+      };
+      const list = entries.map(part).join(', ');
+      // A total only makes sense when all money went the same way.
+      if (!entries.every((e) => e.type === entries[0].type)) {
+        return t(`${entries.length} एंट्री: ${list}। ${q}`, `${entries.length} એન્ટ્રી: ${list}. ${q}`, `${entries.length} entries: ${list}. ${q}`);
+      }
       const total = a(entries.reduce((s, e) => s + e.amount, 0));
       return t(`${entries.length} एंट्री: ${list}। कुल ${total} रुपये। ${q}`,
         `${entries.length} એન્ટ્રી: ${list}. કુલ ${total} રૂપિયા. ${q}`,

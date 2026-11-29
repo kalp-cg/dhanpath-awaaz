@@ -158,3 +158,22 @@ test('silence while confirming asks for yes or no (seen on a phone)', () => {
   assert.equal(turn.say, 'સેવ કરું? હા કે ના બોલો.');
   assert.deepEqual(turn.pending, pending);
 });
+
+test('who gave money to whom (real sentences from a phone test)', () => {
+  const sig = (s) => parseEntries(s).map((e) => [e.amount, e.type, e.who]);
+  assert.deepEqual(sig('સો રૂપિયા મેં દોસ્તને આપ્યા અને બસ્સો રૂપિયા દોસ્તે મને આપ્યા'),
+    [[100, 'expense', 'દોસ્ત'], [200, 'income', 'દોસ્ત']]);
+  assert.deepEqual(sig('₹50 समोसा वाला ने आप्या, ₹100 दोस्त ने आप्या, ₹500 कोई relative ने आप्या, ₹1,000 मने मारा client आप्या')
+    .map(([a, t]) => [a, t]), [[50, 'expense'], [100, 'expense'], [500, 'expense'], [1000, 'income']]);
+  assert.equal(parseEntries('दोस्त ने 200 दिए')[0].type, 'income');
+  assert.equal(parseEntries('मैंने दोस्त को 200 दिए')[0].type, 'expense');
+  assert.equal(parseEntries('dost ne 200 diye')[0].type, 'income');
+  assert.equal(parseEntries('dost ne 200 aapya')[0].type, 'expense');
+  assert.equal(parseEntries('client gave me 1000')[0].type, 'income');
+  assert.equal(respond({ lang: 'gu', heard: 'બસ્સો રૂપિયા દોસ્તે મને આપ્યા' }).say, '200 રૂપિયા મળ્યા, દોસ્ત પાસેથી. સાચું છે?');
+});
+
+test('mixed in and out is read back per line, without a misleading total', () => {
+  assert.equal(respond({ lang: 'gu', heard: 'સો રૂપિયા મેં દોસ્તને આપ્યા અને બસ્સો રૂપિયા દોસ્તે મને આપ્યા' }).say,
+    '2 એન્ટ્રી: 100 દોસ્ત, 200 મળ્યા દોસ્ત પાસેથી. સાચું છે?');
+});

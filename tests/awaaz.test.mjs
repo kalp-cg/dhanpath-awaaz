@@ -201,3 +201,17 @@ test('hisaab: today read out loud, and per person (facts only)', () => {
   assert.equal(respond({ lang: 'en', heard: "today's hisaab", entries: [], now }).say, 'No entries today.');
   assert.equal(respond({ lang: 'hi', heard: 'सुरेश का हिसाब', entries, now }).say, 'सुरेश के नाम से कोई एंट्री नहीं मिली।');
 });
+
+test('Indian English as a phone heard it, and any language in one breath', () => {
+  const sig = (s) => parseEntries(s).map((e) => [e.amount, e.type, e.who]);
+  assert.deepEqual(sig('Sujal give me Rs 20'), [[20, 'income', 'Sujal']]);
+  assert.equal(parseEntries('are you give me Rs 100')[0].type, 'income');
+  assert.deepEqual(sig('Jatin gave me 100'), [[100, 'income', 'Jatin']]);
+  assert.equal(parseEntries('Jatin sent 100 to me')[0].type, 'income');
+  assert.deepEqual(sig('I gave Sujal 500'), [[500, 'expense', 'Sujal']]);
+  assert.equal(parseEntries('give 20 to Sujal')[0].type, 'expense');
+  assert.deepEqual(parseEntries('I gave Sujal 500, Jatin gave me 100, chai 20').map((e) => [e.amount, e.type]),
+    [[500, 'expense'], [100, 'income'], [20, 'expense']]);
+  assert.equal(parseEntries('Sujal ne mujhe 500 diye')[0].type, 'income');
+  assert.equal(parseEntries('Jatin e mane 100 aapya')[0].type, 'income');
+});

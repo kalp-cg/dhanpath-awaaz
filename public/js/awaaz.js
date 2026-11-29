@@ -192,6 +192,8 @@ const FILLER = new Set([
   'मारा', 'मारी', 'मारो', 'mara', 'mari', 'maro', 'कोई', 'કોઈ', 'koi', 'e',
   'आप्या', 'आप्यो', 'आपी', 'आप्यां', 'आपया', 'दीधा', 'मोकल्या', 'aapyo', 'didha', 'mokalya',
   'આપ્યાં', 'દીધા', 'દિધા', 'रूपिया', 'रुपिया', 'रूपिये', 'sent', 'paid',
+  'give', 'gives', 'given', 'giving', 'pays', 'send', 'sends', 'transfer', 'transferred', 'return',
+  'returned', 'back', 'us', 'we', 'have', 'has', 'lent',
 ]);
 
 // ── Who gave money to whom ──
@@ -204,16 +206,23 @@ const GU_GIVE = new Set(['આપ્યા', 'આપ્યો', 'આપી', 'આ
   'आप्यां', 'आपया', 'दीधा', 'मोकल्या', 'aapya', 'apya', 'aapyo', 'aapi', 'didha', 'mokalya']);
 const HI_GIVE = new Set(['दिए', 'दिये', 'दिया', 'दी', 'भेजे', 'भेजा', 'diye', 'diya', 'dia', 'bheje', 'bheja']);
 
+const EN_TO_ME = / (?:give|gives|gave|given|giving|pay|pays|paid|send|sends|sent|transfer|transferred|return|returned)(?: back)? (?:me|us) | to (?:me|us) /;
+const EN_I_GAVE = / (?:i|we) (?:have |had )?(?:give|gave|given|pay|paid|send|sent|transfer|transferred|spent|spend|lent) /;
+
 /** +1 money in, -1 money out, 0 when the words do not say. */
 function direction(tokens) {
   const any = (set) => tokens.some((t) => set.has(t));
   if (any(TO_ME)) return 1;
   if (any(I_GAVE)) return -1;
+  // Indian English as phones transcribe it: "Sujal give me Rs 20" (in),
+  // "I gave Sujal 500" (out).
+  const spaced = ` ${tokens.join(' ')} `;
+  if (EN_TO_ME.test(spaced)) return 1;
+  if (EN_I_GAVE.test(spaced)) return -1;
   const hindiAgent = (tokens.includes('ने') || tokens.includes('ne')) && any(HI_GIVE) && !any(GU_GIVE)
     && !tokens.includes('को') && !tokens.includes('ko');
   if (hindiAgent) return 1;
   if (any(GU_GIVE)) return -1;
-  if (/\b(?:gave|paid|sent) me\b/.test(tokens.join(' '))) return 1;
   return 0;
 }
 

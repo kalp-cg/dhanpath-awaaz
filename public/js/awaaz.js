@@ -193,7 +193,8 @@ const FILLER = new Set([
   'आप्या', 'आप्यो', 'आपी', 'आप्यां', 'आपया', 'दीधा', 'मोकल्या', 'aapyo', 'didha', 'mokalya',
   'આપ્યાં', 'દીધા', 'દિધા', 'रूपिया', 'रुपिया', 'रूपिये', 'sent', 'paid',
   'give', 'gives', 'given', 'giving', 'pays', 'send', 'sends', 'transfer', 'transferred', 'return',
-  'returned', 'back', 'us', 'we', 'have', 'has', 'lent',
+  'returned', 'back', 'us', 'we', 'have', 'has', 'lent', 'you', 'tum', 'tumhe', 'aap', 'aapko',
+  'तुम', 'तुम्हें', 'आप', 'आपको', 'તમે', 'તને', 'તમને',
 ]);
 
 // ── Who gave money to whom ──
@@ -253,7 +254,17 @@ function splitClauses(text) {
       clauses.push(part);
     }
   }
-  return clauses;
+  // Speech engines add punctuation: "Sujal, give me ₹500." would lose the
+  // name. A piece without an amount joins the next one (or the last one).
+  const joined = [];
+  let carry = '';
+  for (const piece of clauses) {
+    if (!/\d/.test(piece)) { carry = carry ? `${carry} ${piece}` : piece; continue; }
+    joined.push(carry ? `${carry} ${piece}` : piece);
+    carry = '';
+  }
+  if (carry && joined.length) joined[joined.length - 1] += ` ${carry}`;
+  return joined;
 }
 
 export function detectCategory(text) {
@@ -432,7 +443,7 @@ export function phrases(lang) {
     saved: t('ठीक है, सेव कर दिया।', 'બરાબર, સેવ કરી દીધું.', 'Done, saved.'),
     notSaved: t('ठीक है, सेव नहीं किया। फिर से बोलिए।', 'ઠીક છે, સેવ નથી કર્યું. ફરીથી બોલો.', 'Okay, not saved. Please say it again.'),
     dropped: t('पिछली एंट्री सेव नहीं की।', 'પાછલી એન્ટ્રી સેવ નથી કરી.', 'I did not save the last entry.'),
-    listening: t('सुन रहे हैं…', 'સાંભળીએ છીએ…', 'Listening…'),
+    listening: t('सुन रहे हैं… बोलना पूरा हो तो दबाइए', 'સાંભળીએ છીએ… બોલવાનું પૂરું થાય ત્યારે દબાવો', 'Listening… tap when you are done'),
     tapToSpeak: t('बोलने के लिए दबाइए', 'બોલવા માટે દબાવો', 'Tap to speak'),
     yes: t('हाँ, सेव करो', 'હા, સેવ કરો', 'Yes, save'),
     no: t('नहीं', 'ના', 'No'),

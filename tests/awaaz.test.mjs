@@ -215,3 +215,12 @@ test('Indian English as a phone heard it, and any language in one breath', () =>
   assert.equal(parseEntries('Sujal ne mujhe 500 diye')[0].type, 'income');
   assert.equal(parseEntries('Jatin e mane 100 aapya')[0].type, 'income');
 });
+
+test('punctuation from the speech engine keeps the name (real phone output)', () => {
+  const sig = (s) => parseEntries(s).map((e) => [e.amount, e.type, e.who]);
+  assert.deepEqual(sig('Sujal, give me ₹500.'), [[500, 'income', 'Sujal']]);
+  assert.deepEqual(sig('Jatin, I gave you 200.'), [[200, 'expense', 'Jatin']]);
+  assert.deepEqual(sig('રમેશ, મને 500 આપ્યા.'), [[500, 'income', 'રમેશ']]);
+  assert.deepEqual(parseEntries('चाय, 20 रुपये।').map((e) => [e.who, e.category]), [['चाय', 'Food & Dining']]);
+  assert.equal(parseEntries('Sujal gave me 500, chai 20').length, 2);
+});

@@ -53,43 +53,76 @@ function say(text) {
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
 
+// One continuous session: browsers end a recognition pass at the first short
+// pause, which cut people off mid-sentence. Finished phrases are kept and the
+// mic restarts until real silence after the last word, a tap, or a limit.
+const SILENCE_MS = 1900;
+const YES_NO_SILENCE_MS = 1000;
+const FIRST_WORD_MS = 7000;
+const MAX_MS = 30000;
+const session = { said: '', partial: '', endTimer: null, maxTimer: null, id: 0 };
+
+const sessionText = () => [session.said, session.partial].filter((t) => t.trim()).join(' ').trim();
+
+function armEnd(ms) {
+  clearTimeout(session.endTimer);
+  session.endTimer = setTimeout(() => finish(sessionText()), ms);
+}
+
 function listen() {
   if (!Recognition) { note('noRecognition'); showTyping(); return; }
-  if (state.listening) { rec?.stop(); return; }
+  if (state.listening) { finish(sessionText()); return; } // tap = done
   speechSynthesis?.cancel();
+  session.said = '';
+  session.partial = '';
+  session.id += 1;
+  state.handled = false;
+  state.listening = true;
+  render();
+  clearTimeout(session.maxTimer);
+  session.maxTimer = setTimeout(() => finish(sessionText()), MAX_MS);
+  armEnd(FIRST_WORD_MS);
+  startPass(session.id);
+}
+
+function startPass(id) {
+  if (state.handled || id !== session.id) return;
   rec = new Recognition();
   rec.lang = LANGS[lang].speech;
   rec.interimResults = true;
   rec.maxAlternatives = 1;
   rec.continuous = false;
-  let heard = '';
-  state.handled = false;
 
   rec.onresult = (event) => {
+    if (state.handled || id !== session.id) return;
     const result = event.results[event.results.length - 1];
-    heard = Array.from(event.results).map((r) => r[0].transcript).join(' ').trim();
-    showHeard(heard);
+    const words = Array.from(event.results).map((r) => r[0].transcript).join(' ').trim();
     if (result.isFinal) {
       const { confidence } = result[0];
-      // Low confidence with nothing usable is "say it again"; anything
-      // understood is read back before it is saved.
-      finish(confidence > 0 && confidence < 0.6 && !looksUsable(heard) ? '' : heard);
+      // Low confidence with nothing usable is dropped; anything understood
+      // is read back before it is saved.
+      const keep = !(confidence > 0 && confidence < 0.6 && !looksUsable(words));
+      if (keep && words) session.said = session.said ? `${session.said} ${words}` : words;
+      session.partial = '';
+      showHeard(sessionText());
+      armEnd(state.pending.length ? YES_NO_SILENCE_MS : SILENCE_MS);
+    } else {
+      session.partial = words;
+      showHeard(sessionText());
+      if (words) clearTimeout(session.endTimer); // still talking
     }
   };
   rec.onerror = (event) => {
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') return stopWith('micBlocked');
     if (event.error === 'network') return stopWith('network');
     if (event.error === 'language-not-supported') return stopWith('noRecognitionLang');
-    finish(''); // no-speech, aborted, audio-capture
+    // no-speech / aborted: this pass heard nothing; the timers decide the end.
   };
   rec.onend = () => {
-    state.listening = false;
-    render();
-    finish(heard);
+    if (state.handled || id !== session.id) return;
+    setTimeout(() => startPass(id), 250); // keep listening across the pause
   };
-  state.listening = true;
-  render();
-  try { rec.start(); } catch { state.listening = false; render(); }
+  try { rec.start(); } catch { /* already starting; the next onend retries */ }
 }
 
 const looksUsable = (text) => /\d/.test(text) || text.split(/\s+/).length <= 5;
@@ -97,6 +130,9 @@ const looksUsable = (text) => /\d/.test(text) || text.split(/\s+/).length <= 5;
 function stopWith(key) {
   state.handled = true;
   state.listening = false;
+  clearTimeout(session.endTimer);
+  clearTimeout(session.maxTimer);
+  rec?.abort();
   note(key);
   render();
 }
@@ -105,6 +141,8 @@ function finish(heard) {
   if (state.handled) return;
   state.handled = true;
   state.listening = false;
+  clearTimeout(session.endTimer);
+  clearTimeout(session.maxTimer);
   rec?.abort();
   handle(heard);
 }

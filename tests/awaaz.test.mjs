@@ -145,3 +145,16 @@ test('help and budget onboarding', () => {
   assert.equal(set.setBudget, 500);
   assert.equal(set.say, 'બરાબર, રોજનું બજેટ 500 રૂપિયા. હવે બોલો, શું ખર્ચ કર્યો?');
 });
+
+test('pronouns are never the payee (real phrases from a phone test)', () => {
+  assert.equal(parseEntries('મેં મારા દોસ્ત ને 50 આપ્યા')[0].who, 'દોસ્ત');
+  assert.equal(parseEntries('मैंने अपने दोस्त को 50 रुपये दिए')[0].who, 'दोस्त');
+  assert.equal(parseEntries('maine mere dost ko 50 diye')[0].who, 'dost');
+});
+
+test('silence while confirming asks for yes or no (seen on a phone)', () => {
+  const pending = respond({ lang: 'gu', heard: 'ચા 20' }).pending;
+  const turn = respond({ lang: 'gu', heard: '', pending });
+  assert.equal(turn.say, 'સેવ કરું? હા કે ના બોલો.');
+  assert.deepEqual(turn.pending, pending);
+});

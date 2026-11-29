@@ -180,6 +180,9 @@ const FILLER = new Set([
   'ko', 'ne', 'diye', 'diya', 'de', 'do', 'dedo', 'kharch', 'kiye', 'kiya', 'rupaye', 'rupay',
   'rupiya', 'aapya', 'apya', 'aapi', 'pe', 'par', 'ka', 'ki', 'ke', 'liye', 'mein', 'ma',
   'mate', 'maate', 'se', 'received', 'got', 'mila', 'mile', 'malya',
+  'maine', 'mene', 'mere', 'mera', 'meri', 'apne', 'apna', 'apni', 'humne',
+  'मैंने', 'मैं', 'मेरे', 'मेरा', 'मेरी', 'अपने', 'अपना', 'अपनी', 'हमने', 'हम',
+  'મેં', 'મારા', 'મારી', 'મારો', 'મને', 'અમે', 'અમારા', 'પોતાના', 'ને', 'એ',
   'को', 'ने', 'दिए', 'दिये', 'दिया', 'दी', 'दे', 'दो', 'खर्च', 'खर्चे', 'किए', 'किये', 'किया',
   'रुपये', 'रुपए', 'रुपया', 'पर', 'पे', 'के', 'का', 'की', 'लिए', 'में', 'भेजे', 'भेजा', 'से',
   'मिले', 'मिला', 'मिली', 'चुकाए',
@@ -482,7 +485,8 @@ export function spentIn(entries, period, category, now) {
  */
 export function respond({ lang, heard, pending = [], entries = [], dailyBudget = null, now = new Date(), lastSaved = [] }) {
   const p = phrases(lang);
-  if (!heard || !heard.trim()) return { say: p.retry, pending, retry: true };
+  // Silence while a yes/no is pending: ask for the answer, not a repeat.
+  if (!heard || !heard.trim()) return { say: pending.length ? p.needYesNo : p.retry, pending, retry: true };
   const intent = classify(heard);
   const prefix = pending.length ? `${p.dropped} ` : '';
 

@@ -139,7 +139,8 @@ async function handle(heard) {
 
   await say(turn.say);
   // Hands-free yes/no, and one automatic retry; then show examples.
-  const again = turn.pending.length > 0 || (turn.retry && state.failures < 2);
+  // Never more than two misses in a row, even while a yes/no is pending.
+  const again = (turn.pending.length > 0 || turn.retry) && state.failures < 2;
   if (again && !state.listening) listen();
 }
 
@@ -280,8 +281,8 @@ $('mic').onclick = listen;
 function answer(word) {
   return state.handled ? handle(word) : finish(word);
 }
-$('yes-btn').onclick = () => answer('haan');
-$('no-btn').onclick = () => answer('nahi');
+$('yes-btn').onclick = () => { showHeard(p.yes); answer('haan'); };
+$('no-btn').onclick = () => { showHeard(p.no); answer('nahi'); };
 $('type-btn').onclick = showTyping;
 $('type-form').onsubmit = (ev) => {
   ev.preventDefault();

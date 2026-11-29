@@ -1,0 +1,14 @@
+.env
+node_modules/
+.DS_Store
+*.log
+# Never commit signing keys, statements or local agent folders.
+*.jks
+*.keystore
+key.properties
+*.pdf
+!docs/*.pdf
+.claude/
+.agents/
+.sixth/
+graphify-out/

@@ -6,7 +6,7 @@ Theme: **Everyday access for all** (India Runs on Voice, Round 2).
 
 Many people who now pay by UPI cannot comfortably read a banking screen, and they depend on family to tell them what they spent. Awaaz has one screen and one big microphone. You say what you spent, it reads it back, and it saves only after you say yes. Then you ask "aaj kitna bacha?" and it answers out loud.
 
-**Live demo:** <https://kalp-cg.github.io/dhanpath-awaaz/> (open in Chrome or Edge, allow the microphone; works on Android phones too).
+**Live demo:** <https://kalp-cg.github.io/dhanpath-awaaz/> · **Demo video:** <https://youtube.com/shorts/DMbmN2cU_HQ> · **Full app:** <https://github.com/kalp-cg/DhanPath> (open in Chrome or Edge, allow the microphone; works on Android phones too).
 
 ## Run it
 

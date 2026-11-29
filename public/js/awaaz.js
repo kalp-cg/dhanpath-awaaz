@@ -306,6 +306,14 @@ const MONTH = new Set(['mahine', 'mahina', 'month', 'mahino', 'महीने',
 const UNDO = new Set(['undo', 'hatao', 'hata', 'hatado', 'mitao', 'delete', 'remove', 'kadhi', 'kadho',
   'हटाओ', 'हटा', 'हटादो', 'मिटाओ', 'मिटा', 'કાઢી', 'કાઢો', 'હટાવો', 'ભૂંસી', 'ડિલીટ', 'डिलीट']);
 const HELP = new Set(['help', 'madad', 'sahay', 'मदद', 'सहायता', 'મદદ', 'સહાય']);
+// "aaj ka hisaab", "આજનો હિસાબ", "Ramesh ka hisaab": read entries out loud.
+const HISAAB = new Set(['hisaab', 'hisab', 'hisaab-kitaab', 'हिसाब', 'हिसाब-किताब', 'હિસાબ', 'summary', 'khata', 'खाता', 'ખાતું']);
+// Words around a hisaab request that are not a person's name.
+const HISAAB_FILLER = new Set(['ka', 'ki', 'ke', 'ko', 'nu', 'no', 'ni', 'na', 'का', 'की', 'के', 'को', 'નો', 'નું', 'ની', 'ના',
+  'sunao', 'batao', 'bolo', 'kaho', 'suna', 'सुनाओ', 'बताओ', 'बोलो', 'સંભળાવો', 'કહો', 'બોલો', 'જણાવો',
+  'aaj', 'aaje', 'today', "today's", 'todays', 'आज', 'આજ', 'આજે', 'આજનો', 'આજનું', 'is', 'iss', 'इस', 'આ',
+  'mera', 'my', 'me', 'mujhe', 'मेरा', 'मुझे', 'મારો', 'મારું', 'મને', 'the', 'of', 'with', 'for', 'please', 'show', 'tell', 'read',
+  'pura', 'poora', 'पूरा', 'આખો', 'सारा', 'saara']);
 
 function scamKind(text, tokens) {
   const has = (words) => words.some((w) => (w.includes(' ') ? text.includes(w) : tokens.includes(w)));
@@ -339,6 +347,15 @@ export function classify(heard) {
 
   if (!hasDigits && any(UNDO)) return { kind: 'undo' };
   if (!hasDigits && any(HELP)) return { kind: 'help' };
+  if (!hasDigits && any(HISAAB)) {
+    const p2 = tokens.some((t) => WEEK.has(t)) ? 'week' : tokens.some((t) => MONTH.has(t)) ? 'month' : 'today';
+    const name = heard.split(SPLIT)
+      .filter((t) => t && !HISAAB.has(t.toLowerCase()) && !HISAAB_FILLER.has(t.toLowerCase())
+        && !WEEK.has(t.toLowerCase()) && !MONTH.has(t.toLowerCase()))
+      .map(stripCaseSuffix)
+      .join(' ').trim();
+    return name ? { kind: 'person', name } : { kind: 'summary', period: p2 };
+  }
 
   if (!hasDigits && tokens.length <= 5) {
     const strongNo = tokens.some((t) => NO.has(t) && t !== 'na' && t !== 'ना');
@@ -389,9 +406,9 @@ export function phrases(lang) {
     onboarding: t('नमस्ते। पहले अपना रोज़ का बजट बोलिए, जैसे "बजट 500"।',
       'નમસ્તે. પહેલાં તમારું રોજનું બજેટ બોલો, જેમ કે "બજેટ 500".',
       'Hello. First tell me your daily budget, for example "budget 500".'),
-    help: t('ऐसे बोलिए: "500 रमेश को दिए", "चाय 20", या पूछिए "आज कितना बचा?"। गलती हो तो बोलिए "पिछला हटाओ"।',
-      'આ રીતે બોલો: "રમેશને 500 આપ્યા", "ચા 20", અથવા પૂછો "આજે કેટલા બચ્યા?". ભૂલ થાય તો બોલો "છેલ્લું કાઢી નાખો".',
-      'Say "gave 500 to Ramesh" or "chai 20", or ask "how much is left today?". To fix a mistake, say "undo".'),
+    help: t('ऐसे बोलिए: "500 रमेश को दिए", "चाय 20", या पूछिए "आज कितना बचा?", "आज का हिसाब", "रमेश का हिसाब"। गलती हो तो बोलिए "पिछला हटाओ"।',
+      'આ રીતે બોલો: "રમેશને 500 આપ્યા", "ચા 20", અથવા પૂછો "આજે કેટલા બચ્યા?", "આજનો હિસાબ", "રમેશનો હિસાબ". ભૂલ થાય તો બોલો "છેલ્લું કાઢી નાખો".',
+      'Say "gave 500 to Ramesh" or "chai 20", or ask "how much is left today?", "today\'s hisaab", "Ramesh hisaab". To fix a mistake, say "undo".'),
     undone: (entries) => {
       const list = entries.map((e) => `${a(e.amount)} ${e.who || ''}`.trim()).join(', ');
       return t(`ठीक है, हटा दिया: ${list}।`, `બરાબર, કાઢી નાખ્યું: ${list}.`, `Okay, removed: ${list}.`);
@@ -416,9 +433,9 @@ export function phrases(lang) {
     budgetLine: (b) => t(`रोज़ का बजट: ₹${a(b)}`, `રોજનું બજેટ: ₹${a(b)}`, `Daily budget: ₹${a(b)}`),
     noBudgetLine: t('बजट सेट नहीं — "बजट 500" बोलिए', 'બજેટ સેટ નથી — "બજેટ 500" બોલો', 'No budget — say "budget 500"'),
     examplesBudget: t('बजट 500', 'બજેટ 500', 'Budget 500'),
-    examples: t(['500 रमेश को दिए', 'चाय 20', 'आज कितना बचा?'],
-      ['રમેશને 500 આપ્યા', 'ચા 20', 'આજે કેટલા બચ્યા?'],
-      ['Gave 500 to Ramesh', 'Chai 20', 'How much is left today?']),
+    examples: t(['500 रमेश को दिए', 'चाय 20', 'आज कितना बचा?', 'आज का हिसाब'],
+      ['રમેશને 500 આપ્યા', 'ચા 20', 'આજે કેટલા બચ્યા?', 'આજનો હિસાબ'],
+      ['Gave 500 to Ramesh', 'Chai 20', 'How much is left today?', "Today's hisaab"]),
     confirm(entries) {
       if (entries.length === 1) {
         const [e] = entries;
@@ -461,6 +478,27 @@ export function phrases(lang) {
       `બરાબર, રોજનું બજેટ ${a(b)} રૂપિયા. હવે બોલો, શું ખર્ચ કર્યો?`,
       `Okay, daily budget is ${a(b)} rupees. Now tell me what you spent.`),
     periodLeft: (p, left) => t(`${period(p)} ${a(left)} रुपये बचे हैं।`, `${period(p)} ${a(left)} રૂપિયા બચ્યા છે.`, `You have ${a(left)} rupees left ${period(p)}.`),
+    summary(p, entries) {
+      if (!entries.length) return t(`${period(p)} कोई एंट्री नहीं है।`, `${period(p)} કોઈ એન્ટ્રી નથી.`, `No entries ${period(p)}.`);
+      const out = entries.filter((e) => e.type !== 'income').reduce((s, e) => s + e.amount, 0);
+      const got = entries.filter((e) => e.type === 'income').reduce((s, e) => s + e.amount, 0);
+      const shown = entries.slice(-5).map((e) => (e.type === 'income'
+        ? t(`${a(e.amount)} मिले`, `${a(e.amount)} મળ્યા`, `received ${a(e.amount)}`) + (e.who ? t(` ${e.who} से`, ` ${e.who} પાસેથી`, ` from ${e.who}`) : '')
+        : `${a(e.amount)} ${e.who || ''}`.trim())).join(', ');
+      const more = entries.length > 5 ? t(` (आखिरी 5)`, ` (છેલ્લી 5)`, ` (last 5)`) : '';
+      const gotText = got > 0 ? t(`, मिले ${a(got)} रुपये`, `, મળ્યા ${a(got)} રૂપિયા`, `, received ${a(got)} rupees`) : '';
+      return t(`${period(p)} ${entries.length} एंट्री${more}: ${shown}। कुल खर्च ${a(out)} रुपये${gotText}।`,
+        `${period(p)} ${entries.length} એન્ટ્રી${more}: ${shown}. કુલ ખર્ચ ${a(out)} રૂપિયા${gotText}.`,
+        `${entries.length} entries ${period(p)}${more}: ${shown}. Spent ${a(out)} rupees${gotText}.`);
+    },
+    person(name, gave, got) {
+      if (!gave && !got) return t(`${name} के नाम से कोई एंट्री नहीं मिली।`, `${name} ના નામે કોઈ એન્ટ્રી નથી.`, `No entries with ${name}.`);
+      if (!got) return t(`${name} को आपने कुल ${a(gave)} रुपये दिए।`, `${name} ને તમે કુલ ${a(gave)} રૂપિયા આપ્યા.`, `You gave ${name} ${a(gave)} rupees in all.`);
+      if (!gave) return t(`${name} से कुल ${a(got)} रुपये मिले।`, `${name} પાસેથી કુલ ${a(got)} રૂપિયા મળ્યા.`, `You received ${a(got)} rupees from ${name} in all.`);
+      return t(`${name}: आपने ${a(gave)} रुपये दिए और ${a(got)} रुपये मिले।`,
+        `${name}: તમે ${a(gave)} રૂપિયા આપ્યા અને ${a(got)} રૂપિયા મળ્યા.`,
+        `${name}: you gave ${a(gave)} rupees and received ${a(got)} rupees.`);
+    },
     spent(p, category, amt) {
       if (lang === 'en') {
         const on = category ? ` on ${category}` : '';
@@ -556,6 +594,18 @@ export function respond({ lang, heard, pending = [], entries = [], dailyBudget =
       }
       const left = dailyBudget - today;
       return { say: prefix + (left > 0 ? p.todayLeft(left, today) : p.overBudget(today, dailyBudget)), pending: [] };
+    }
+    case 'summary': {
+      const start = periodStart(intent.period, now).getTime();
+      const inPeriod = entries.filter((e) => e.at >= start).sort((x, y) => x.at - y.at);
+      return { say: prefix + p.summary(intent.period, inPeriod), pending: [] };
+    }
+    case 'person': {
+      const key = intent.name.toLowerCase();
+      const mine = entries.filter((e) => (e.who || '').toLowerCase().split(/\s+/).includes(key)
+        || (e.who || '').toLowerCase() === key);
+      const sum = (type) => mine.filter((e) => (e.type === 'income') === (type === 'in')).reduce((s, e) => s + e.amount, 0);
+      return { say: prefix + p.person(intent.name, sum('out'), sum('in')), pending: [] };
     }
     case 'askSpent':
       return { say: prefix + p.spent(intent.period, intent.category, spentIn(entries, intent.period, intent.category, now)), pending: [] };

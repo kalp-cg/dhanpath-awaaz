@@ -177,3 +177,27 @@ test('mixed in and out is read back per line, without a misleading total', () =>
   assert.equal(respond({ lang: 'gu', heard: 'સો રૂપિયા મેં દોસ્તને આપ્યા અને બસ્સો રૂપિયા દોસ્તે મને આપ્યા' }).say,
     '2 એન્ટ્રી: 100 દોસ્ત, 200 મળ્યા દોસ્ત પાસેથી. સાચું છે?');
 });
+
+test('hisaab: today read out loud, and per person (facts only)', () => {
+  const now = new Date(2026, 10, 29, 20);
+  const at = (h) => new Date(2026, 10, 29, h).getTime();
+  const entries = [
+    { amount: 20, who: 'ચા', category: 'Food & Dining', type: 'expense', at: at(9) },
+    { amount: 500, who: 'રમેશ', category: null, type: 'expense', at: at(11) },
+    { amount: 200, who: 'રમેશ', category: 'Income', type: 'income', at: at(15) },
+    { amount: 100, who: 'Ramesh', category: null, type: 'expense', at: new Date(2026, 10, 20).getTime() },
+  ];
+  assert.deepEqual(classify('આજનો હિસાબ'), { kind: 'summary', period: 'today' });
+  assert.deepEqual(classify('aaj ka hisaab sunao'), { kind: 'summary', period: 'today' });
+  assert.deepEqual(classify('is hafte ka hisaab'), { kind: 'summary', period: 'week' });
+  assert.deepEqual(classify('રમેશનો હિસાબ'), { kind: 'person', name: 'રમેશ' });
+  assert.deepEqual(classify('Ramesh ka hisaab'), { kind: 'person', name: 'Ramesh' });
+  assert.equal(respond({ lang: 'gu', heard: 'આજનો હિસાબ', entries, now }).say,
+    'આજે 3 એન્ટ્રી: 20 ચા, 500 રમેશ, 200 મળ્યા રમેશ પાસેથી. કુલ ખર્ચ 520 રૂપિયા, મળ્યા 200 રૂપિયા.');
+  assert.equal(respond({ lang: 'gu', heard: 'રમેશનો હિસાબ', entries, now }).say,
+    'રમેશ: તમે 500 રૂપિયા આપ્યા અને 200 રૂપિયા મળ્યા.');
+  assert.equal(respond({ lang: 'hi', heard: 'ramesh ka hisaab', entries, now }).say,
+    'ramesh को आपने कुल 100 रुपये दिए।');
+  assert.equal(respond({ lang: 'en', heard: "today's hisaab", entries: [], now }).say, 'No entries today.');
+  assert.equal(respond({ lang: 'hi', heard: 'सुरेश का हिसाब', entries, now }).say, 'सुरेश के नाम से कोई एंट्री नहीं मिली।');
+});

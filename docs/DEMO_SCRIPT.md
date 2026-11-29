@@ -12,9 +12,10 @@ Do one full rehearsal. If a sentence is misheard during the take, keep it: secti
 | **0:40–1:05** Log and confirm | Mic opens by itself | "રમેશને પાંચસો આપ્યા" | "500 રૂપિયા, રમેશ. સાચું છે?" |
 | | – | "હા" | "બરાબર, સેવ કરી દીધું." The entry appears under *આજે*. |
 | **1:05–1:35** Ask | Tap the mic | "આજે કેટલા બચ્યા?" | "આજનું બજેટ પૂરું થઈ ગયું…" (500 of 500 spent). Optionally log "ચા 20" first so the answer has money left. |
-| **1:35–2:05** Failure handled | Tap the mic, then mumble or stay silent | *(mumble)* | "માફ કરજો, ફરીથી બોલો." It listens again. After two misses, three example sentences appear: tap one. |
+| **1:35–1:55** Failure handled | Tap the mic, then mumble or stay silent | *(mumble)* | "માફ કરજો, ફરીથી બોલો." It listens again. After two misses, example sentences appear: tap one. |
 | | Log a wrong amount, say "હા", then: | "છેલ્લું કાઢી નાખો" | "બરાબર, કાઢી નાખ્યું: …" The entry is gone. |
-| **2:05–2:30** Scam warning | Switch to **हिन्दी**, tap the mic | "उसने बोला पिन डालो, पाँच हज़ार मिलेंगे" | "सावधान। पैसे लेने के लिए कभी UPI पिन नहीं डालना पड़ता… 1930 पर कॉल कीजिए।" |
+| **1:55–2:10** Hear the day | Tap the mic | "આજનો હિસાબ" | "આજે 2 એન્ટ્રી: …, કુલ ખર્ચ … રૂપિયા." Every entry read out loud, with nothing to read on screen. |
+| **2:10–2:30** Scam warning | Switch to **हिन्दी**, tap the mic | "उसने बोला पिन डालो, पाँच हज़ार मिलेंगे" | "सावधान। पैसे लेने के लिए कभी UPI पिन नहीं डालना पड़ता… 1930 पर कॉल कीजिए।" |
 | **2:30–3:00** Close | README or deck slide 7 | "It runs with `docker compose up`, needs no keys, and keeps entries in the browser. It depends on the browser's speech recognition, and Gujarati needs internet. Next: a pilot with 100 users around Rajkot, then Awaaz inside the DhanPath Android app." | – |
 
 Upload as Unlisted or Public. Open the link in a private window to check that it plays and is under 3:00.

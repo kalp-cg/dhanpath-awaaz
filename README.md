@@ -33,12 +33,14 @@ Without Docker, run `npm start` (needs Python 3) and open <http://localhost:8080
 |---|---|---|---|
 | Log a spend | 500 रमेश को दिए | રમેશને ૫૦૦ આપ્યા | gave 500 to Ramesh · chai 20 |
 | Several at once | चाय 20 और 100 पेट्रोल | ચા 20 અને 100 પેટ્રોલ | chai 20 aur 100 petrol |
-| Money received | रमेश से 2000 मिले | પગાર 20000 મળ્યો | received 2000 from Rahul |
+| Money received | रमेश ने 2000 दिए · मुझे 500 मिले | દોસ્તે મને 200 આપ્યા | client gave me 1000 |
 | Ask what is left | आज कितना बचा? | આજે કેટલા બચ્યા? | aaj kitna bacha · how much left today |
 | Ask by category | इस हफ्ते खाने पर कितना गया? | આ અઠવાડિયે પેટ્રોલ માં કેટલા ગયા? | how much on food this week |
 | Set daily budget | बजट 500 | બજેટ 500 | budget 500 |
 | Confirm | हाँ, सही है | હા, સાચું છે | haan · yes · sahi hai |
 | Cancel | नहीं | ના | nahi · no |
+| Hear today's entries | आज का हिसाब | આજનો હિસાબ | aaj ka hisaab · today's hisaab |
+| Money with one person | रमेश का हिसाब | રમેશનો હિસાબ | Ramesh ka hisaab |
 | Undo the last save | पिछला हटाओ | છેલ્લું કાઢી નાખો | pichla hatao · undo |
 | What can I say? | मदद | મદદ | madad · help |
 

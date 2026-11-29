@@ -21,6 +21,12 @@ No API keys, no build step, no database. `.env.example` is empty on purpose.
 
 Without Docker, run `npm start` (needs Python 3) and open <http://localhost:8080>.
 
+## For reviewers
+
+- `docker compose up`, then open <http://localhost:8080>. The main screen (language picker) loads with no keys and no `.env` file.
+- All code here was written during the hackathon: the language, number and intent logic in `public/js/awaaz.js`, the browser app in `public/js/app.js`, and the tests in `tests/`.
+- No microphone? Tap the example sentences on screen, or the keyboard icon, to try the whole flow.
+
 ## What you can say
 
 | Intent | हिन्दी | ગુજરાતી | English / Hinglish |

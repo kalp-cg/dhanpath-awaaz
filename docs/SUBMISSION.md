@@ -1,31 +1,23 @@
-# Submission checklist (Round 2, one-time submission)
+# Submission checklist (Round 2 build requirements, one-time submission by 30 Nov, 11:59 pm)
 
-Tick each line before pressing submit. Submit by early evening, not at 11:59 pm.
+## 1. Code on GitHub
+- [x] Repo is public: https://github.com/kalp-cg/dhanpath-awaaz
+- [x] `docker-compose.yml` starts the app with one command; port 8080 shows the app, not a default server page.
+- [x] The main screen opens with no secret keys; `.env.example` has placeholder values, and the app starts without a `.env` file.
+- [x] Own code written during the hackathon (well over 300 lines): `public/js/awaaz.js`, `public/js/app.js`, `tests/`.
+- [ ] "Friend test": someone else clones the repo and runs `docker compose up`. (A fresh clone already worked on this laptop.)
 
-## Repository
-- [ ] Repo is **public**; README opens with what it is, the theme and the 3-line run guide.
-- [ ] Fresh-clone test: `git clone <repo> /tmp/check && cd /tmp/check && docker compose up`, then open http://localhost:8080 (or `AWAAZ_PORT=8091 docker compose up` if 8080 is busy).
-- [ ] No secrets or personal files: `git ls-files` shows no keys, statements, `.claude/`, `.agents/` or `graphify-out/`. `.env.example` has no values.
-- [ ] `npm test` passes, and the Test workflow is green on GitHub.
+## 2. Demo video on YouTube
+- [ ] 3 minutes or less, public or unlisted, showing the product working with real voice. Script: [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+- [ ] Plays in a private window.
 
-## Live link (optional bonus)
-- [ ] Settings → Pages → Source: **GitHub Actions**; the Pages workflow is green.
-- [ ] The live link opens on your phone in Chrome, the mic works, and Gujarati is recognised (needs internet).
+## 3. Pitch deck (PDF), read as text
+- [x] [pitch-deck.pdf](pitch-deck.pdf) covers problem and solution, who it is for and how many, what it depends on and what happens if that gets costly or stops, and the launch plan. Numbers cite their sources.
 
-## Core flow, three times in a row in each language
-- [ ] हिन्दी: बजट 500 → 500 रमेश को दिए → हाँ → आज कितना बचा?
-- [ ] ગુજરાતી: બજેટ 500 → રમેશને 500 આપ્યા → હા → આજે કેટલા બચ્યા?
-- [ ] English: budget 500 → gave 500 to Ramesh → yes → how much is left today?
-- [ ] Misheard input: silence gives "say it again"; after two misses, examples appear.
-- [ ] Undo: पिछला हटाओ / છેલ્લું કાઢી નાખો / undo.
-- [ ] Scam: "PIN daalo, paise milenge" gives a spoken warning.
+## 4. Live link (optional bonus)
+- [x] https://kalp-cg.github.io/dhanpath-awaaz/ (HTTPS, so the microphone works).
+- [ ] Opened on your own phone: mic works, Gujarati is recognised (needs internet).
 
-## Video
-- [ ] Under 3:00, real voice, screen and mic recorded together (script: [DEMO_SCRIPT.md](DEMO_SCRIPT.md)).
-- [ ] YouTube, Unlisted or Public; plays in a private window.
-
-## Deck
-- [ ] [pitch-deck.pdf](pitch-deck.pdf) opens. 7 slides; the one statistic cites its source. To edit, change `deck/deck.html` and re-export with Chrome's *Print → Save as PDF* (no margins, background graphics on).
-
-## Submit
-- [ ] Repo URL, YouTube URL, deck PDF and live link pasted correctly, then **submit once**.
+## Before pressing submit
+- [ ] Core flow with real voice in हिन्दी, ગુજરાતી and English: budget, spend, haan, "aaj kitna bacha".
+- [ ] Repo URL, YouTube URL and deck PDF attached; live link added. **Submit once.**
